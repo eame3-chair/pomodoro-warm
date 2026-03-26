@@ -1,0 +1,198 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+  #pomo {
+    --cream: #F5F0EB;
+    --text-dark: #1a1714;
+    --text-mid: #6b6560;
+    --text-light: #a09890;
+    --accent: #B59259;
+    --break-col: #7a9a85;
+    --border-col: #e0d8d0;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 1.25rem 1.25rem 1.25rem;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 400; color: var(--text-dark); letter-spacing: -0.3px; }
+  .arr { color: var(--accent); font-size: 13px; }
+
+  .mode-tabs { display: flex; gap: 6px; margin-bottom: 0; }
+  .mode-tab {
+    flex: 1; padding: 6px 0; font-size: 12px;
+    font-family: 'DM Sans', sans-serif; letter-spacing: 0.04em;
+    border: 1px solid var(--border-col); border-radius: 8px 8px 0 0;
+    background: transparent; color: #B59259; cursor: pointer; transition: all 0.15s;
+    border-bottom: none;
+  }
+  .mode-tab.active { border-color: #B59259; color: #B59259; font-weight: 500; }
+  .mode-tab.active.brk { border-color: var(--break-col); color: #B59259; }
+
+  .adjusters-row { display: flex; gap: 6px; margin-bottom: 1rem; }
+  .adj-box {
+    flex: 1; min-width: 0;
+    border: 1px solid var(--border-col); border-radius: 0 0 8px 8px;
+    background: #faf7f4;
+    padding: 6px 8px 7px;
+    display: flex; align-items: center; justify-content: center; gap: 0;
+  }
+  .adj-box.active-adj { border-color: #B59259; }
+  .adj-box.active-adj.brk { border-color: var(--break-col); }
+  .adj-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; font-weight: 400;
+    color: var(--text-dark); min-width: 28px; text-align: center; line-height: 1;
+  }
+  .adj-btn {
+    background: transparent; border: none;
+    cursor: pointer; font-size: 16px; color: var(--text-light);
+    padding: 0 8px; line-height: 1;
+    font-family: 'DM Sans', sans-serif; transition: color 0.12s;
+  }
+  .adj-btn:hover { color: var(--text-mid); }
+
+  .timer-card {
+    background: #faf7f4; border: 1px solid var(--border-col); border-radius: 16px;
+    padding: 1.75rem 1rem 1.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 1.25rem;
+  }
+
+  .ring-wrap { position: relative; width: 160px; height: 160px; flex-shrink: 0; }
+  .ring-svg { width: 160px; height: 160px; transform: rotate(-90deg); display: block; }
+  .ring-track { fill: none; stroke: #e8e0d8; stroke-width: 5; }
+  .ring-prog { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+  .ring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .digits { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 400; letter-spacing: -1px; line-height: 1; color: var(--text-dark); transition: color 0.3s; }
+  .phase-lbl { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-light); }
+
+  .btn-toggle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: 500; color: #faf7f4;
+    background: #B59259; border: none; border-radius: 30px;
+    padding: 10px 40px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-toggle:active { transform: scale(0.97); }
+  .btn-toggle.brk { background: var(--break-col); }
+
+  @keyframes pop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .pop { animation: pop 0.5s ease; }
+</style>
+
+<div id="pomo">
+  <div class="header">
+    <span class="header-title">Pomodoro</span>
+    <div style="display:flex;gap:10px;"><span class="arr">←</span><span class="arr">→</span></div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-focus" onclick="setMode('focus')">Focus</button>
+    <button class="mode-tab" id="tab-short" onclick="setMode('short')">Short</button>
+    <button class="mode-tab" id="tab-long" onclick="setMode('long')">Long</button>
+  </div>
+
+  <div class="adjusters-row">
+    <div class="adj-box active-adj" id="adj-focus">
+      <button class="adj-btn" onclick="adj('focus',-1)">−</button>
+      <span class="adj-val" id="sv-focus">25</span>
+      <button class="adj-btn" onclick="adj('focus',1)">+</button>
+    </div>
+    <div class="adj-box" id="adj-short">
+      <button class="adj-btn" onclick="adj('short',-1)">−</button>
+      <span class="adj-val" id="sv-short">5</span>
+      <button class="adj-btn" onclick="adj('short',1)">+</button>
+    </div>
+    <div class="adj-box" id="adj-long">
+      <button class="adj-btn" onclick="adj('long',-1)">−</button>
+      <span class="adj-val" id="sv-long">15</span>
+      <button class="adj-btn" onclick="adj('long',1)">+</button>
+    </div>
+  </div>
+
+  <div class="timer-card">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 160 160" id="ring-svg">
+        <circle class="ring-track" cx="80" cy="80" r="68"/>
+        <circle class="ring-prog" id="ring" cx="80" cy="80" r="68"
+          stroke="#B59259" stroke-dasharray="427.26" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-inner">
+        <span class="digits" id="digits">25:00</span>
+        <span class="phase-lbl" id="phase-lbl">Focus</span>
+      </div>
+    </div>
+    <button class="btn-toggle" id="toggle-btn" onclick="toggleTimer()">Start</button>
+  </div>
+</div>
+
+<script>
+  const CIRC = 2 * Math.PI * 68;
+  let cfg = {focus:25, short:5, long:15};
+  let mode='focus', total=25*60, left=25*60;
+  let running=false, iv=null;
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function setMode(m, reset=true){
+    mode=m;
+    ['focus','short','long'].forEach(k=>{
+      const tab=document.getElementById('tab-'+k);
+      const adjBox=document.getElementById('adj-'+k);
+      tab.classList.remove('active','brk');
+      adjBox.classList.remove('active-adj','brk');
+      if(k===m){
+        tab.classList.add('active');
+        adjBox.classList.add('active-adj');
+        if(m!=='focus'){ tab.classList.add('brk'); adjBox.classList.add('brk'); }
+      }
+    });
+    if(reset){ stop(); const mins=m==='focus'?cfg.focus:m==='short'?cfg.short:cfg.long; total=mins*60; left=total; updateDisplay(); }
+    const isBreak=m!=='focus';
+    document.getElementById('ring').setAttribute('stroke', isBreak?'#7a9a85':'#B59259');
+    document.getElementById('phase-lbl').textContent=m==='focus'?'Focus':m==='short'?'Short break':'Long break';
+    document.getElementById('digits').style.color=isBreak?'#7a9a85':'var(--text-dark)';
+    const btn=document.getElementById('toggle-btn');
+    if(isBreak) btn.classList.add('brk'); else btn.classList.remove('brk');
+  }
+
+  function updateDisplay(){
+    document.getElementById('digits').textContent=pad(Math.floor(left/60))+':'+pad(left%60);
+    document.getElementById('ring').style.strokeDashoffset=CIRC*(1-(total>0?left/total:1));
+  }
+
+  function toggleTimer(){ running?stop():start(); }
+
+  function start(){
+    running=true;
+    document.getElementById('toggle-btn').textContent='Stop';
+    iv=setInterval(()=>{ left--; updateDisplay(); if(left<=0){ clearInterval(iv); running=false; onDone(); }},1000);
+  }
+
+  function stop(){
+    running=false; clearInterval(iv);
+    document.getElementById('toggle-btn').textContent='Start';
+  }
+
+  function onDone(){
+    document.getElementById('toggle-btn').textContent='Start';
+    const s=document.getElementById('ring-svg');
+    s.classList.add('pop'); setTimeout(()=>s.classList.remove('pop'),500);
+    if(mode==='focus') setMode('short'); else setMode('focus');
+  }
+
+  function adj(k,d){
+    const mn=k==='focus'?5:1, mx=k==='focus'?60:30;
+    cfg[k]=Math.min(mx,Math.max(mn,cfg[k]+d));
+    document.getElementById('sv-'+k).textContent=cfg[k];
+    if((k==='focus'&&mode==='focus')||(k==='short'&&mode==='short')||(k==='long'&&mode==='long')){ stop(); total=cfg[k]*60; left=total; updateDisplay(); }
+  }
+
+  updateDisplay();
+</script>
